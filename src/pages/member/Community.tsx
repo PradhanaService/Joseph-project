@@ -1,7 +1,7 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { collection, doc, updateDoc, onSnapshot, arrayUnion, getDoc, addDoc, serverTimestamp, query, orderBy, limit } from "firebase/firestore";
 import { db } from "../../firebase/config";
-import { Search, UserPlus, Check, Users, Shield, Zap, TrendingUp, Sparkles, XCircle, Plus, Image as ImageIcon, Send, MessageSquare, Heart, Share2, ChevronRight, Dumbbell, History, Globe, UserCheck, Trash2, Tag } from "lucide-react";
+import { Search, Users, Shield, Zap, XCircle, Plus, Image as ImageIcon, Send, MessageSquare, Heart, Share2, ChevronRight, Dumbbell, Globe, UserCheck, Trash2, Tag } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
@@ -12,7 +12,6 @@ export default function CommunityFeed() {
   const [activeTab, setActiveTab] = useState<'feed' | 'network'>('feed');
   const [suggestedUsers, setSuggestedUsers] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [connectedIds, setConnectedIds] = useState<Set<string>>(new Set());
   
   const [searchQuery, setSearchQuery] = useState("");
@@ -32,7 +31,6 @@ export default function CommunityFeed() {
 
   useEffect(() => {
     if (!user?.uid) {
-      setLoading(false);
       return;
     }
     
@@ -56,7 +54,6 @@ export default function CommunityFeed() {
         .map(doc => ({ id: doc.id, ...doc.data() }))
         .filter(u => u.id !== user.uid);
       setSuggestedUsers(users);
-      setLoading(false);
     });
 
     // Real-time listener for Posts

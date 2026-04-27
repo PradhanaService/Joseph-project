@@ -6,8 +6,8 @@ import { doc, updateDoc, collection, query, onSnapshot } from "firebase/firestor
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { 
-  LogOut, Award, Star, Medal, MapPin, 
-  Briefcase, Edit3, Plus, Camera, Check, X,
+  LogOut, Award, Star, MapPin,
+  Edit3, Plus, Camera, X,
   TrendingUp, Calendar, Zap, Shield
 } from "lucide-react";
 

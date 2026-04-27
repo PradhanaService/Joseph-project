@@ -1,4 +1,4 @@
-import { Flame, Trophy, Dumbbell, CreditCard, ChevronRight, Calendar, TrendingUp, Users, Zap, Shield, Target } from "lucide-react";
+import { Flame, Trophy, Dumbbell, CreditCard, ChevronRight, TrendingUp, Users, Zap, Shield, Target } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useWorkoutStore } from "../../store/workoutStore";
 import { useAuthStore } from "../../store/authStore";

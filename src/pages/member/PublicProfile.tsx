@@ -5,7 +5,7 @@ import { db } from "../../firebase/config";
 import { 
   ArrowLeft, UserPlus, MapPin, Briefcase, 
   Award, Star, Dumbbell, Check, Shield, 
-  Zap, TrendingUp, Calendar, Trophy, History
+  Zap, TrendingUp, Trophy, History
 } from "lucide-react";
 import { useAuthStore } from "../../store/authStore";
 import { toast } from "react-hot-toast";

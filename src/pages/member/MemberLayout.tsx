@@ -1,12 +1,10 @@
-import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { Home, BarChart2, Users, User, Plus, Zap } from "lucide-react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Home, BarChart2, Users, User, Plus } from "lucide-react";
 import { useWorkoutStore } from "../../store/workoutStore";
 
 export default function MemberLayout() {
   const { isWorkoutActive, startWorkout } = useWorkoutStore();
   const navigate = useNavigate();
-  const location = useLocation();
-  const isActive = (path: string) => location.pathname.startsWith(path);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F8FAFC]">

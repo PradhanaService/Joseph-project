@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "../../firebase/config";
+import { db } from "../../firebase/config";
 import { useAuthStore } from "../../store/authStore";
 import { toast } from "react-hot-toast";
 import { Dumbbell, User, ShoppingBag, ChevronRight, Sparkles } from "lucide-react";

@@ -308,7 +308,7 @@ export default function ActiveWorkout() {
 
       {showPicker && (
         <ExercisePickerModal
-          onSelect={(ex) => addExercise(ex)}
+          onSelect={(ex) => addExercise({ ...ex, notes: "" })}
           onClose={() => setShowPicker(false)}
         />
       )}

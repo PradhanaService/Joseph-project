@@ -1,4 +1,4 @@
-import { ShoppingBag, Star, Zap, ShoppingCart, Filter, Search } from "lucide-react";
+import { ShoppingBag, Star, Zap, ShoppingCart, Search } from "lucide-react";
 
 const products = [
   { name: "Whey Protein 2kg", brand: "MuscleTech", price: 1499, category: "Protein", rating: 4.5, image: "https://images.unsplash.com/photo-1593095191071-82b0fdd87378?q=80&w=300&auto=format&fit=crop" },

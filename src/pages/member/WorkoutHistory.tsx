@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ChevronRight, Trophy, Dumbbell, Calendar as CalendarIcon, Clock, Flame, Shield, TrendingUp, Sparkles } from "lucide-react";
+import { ChevronRight, Trophy, Dumbbell, Calendar as CalendarIcon, Clock, Shield, TrendingUp } from "lucide-react";
 import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
 import { db } from "../../firebase/config";
 import { useAuthStore } from "../../store/authStore";

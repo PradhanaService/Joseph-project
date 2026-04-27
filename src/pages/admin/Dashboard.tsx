@@ -1,4 +1,4 @@
-import { Users, CreditCard, DollarSign, AlertTriangle, TrendingUp, BarChart2, Activity, Calendar } from "lucide-react";
+import { Users, CreditCard, DollarSign, AlertTriangle, BarChart2, Activity, Calendar } from "lucide-react";
 import { StatCard } from "../../components/StatCard";
 import { ChartPlaceholder } from "../../components/ChartPlaceholder";
 import {

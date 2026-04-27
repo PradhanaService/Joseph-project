@@ -1,17 +1,10 @@
 import { useState, useEffect } from "react";
 import { DollarSign, ShoppingCart, Package, BarChart2, AlertTriangle, PlusCircle, LogOut, RefreshCw, CheckCircle2, XCircle, Tag, Info } from "lucide-react";
 import { StatCard } from "../../components/StatCard";
-import { ChartPlaceholder } from "../../components/ChartPlaceholder";
 import { auth, db } from "../../firebase/config";
-import { collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot, where } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot } from "firebase/firestore";
 import { useAuthStore } from "../../store/authStore";
 import { toast } from "react-hot-toast";
-import {
-  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
-  Tooltip, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Legend,
-} from "recharts";
-
-const COLORS = ["#2563EB", "#FFC107", "#2563EB", "#A855F7", "#FF2D2D"];
 
 const statusColor: Record<string, string> = {
   delivered: "text-green-500 border-green-500/40 bg-green-50",
@@ -130,13 +123,6 @@ export default function VendorDashboard() {
       setIsSimulating(false);
     }
   };
-
-  const orderStatusData = [
-    { name: "Delivered", value: 32 }, { name: "Shipped", value: 10 },
-    { name: "Processing", value: orders.filter(o => o.status === 'processing').length + 6 }, 
-    { name: "Pending", value: 4 },
-    { name: "Cancelled", value: 2 },
-  ];
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-24 font-body">
@@ -364,5 +350,4 @@ export default function VendorDashboard() {
     </div>
   );
 }
-
 

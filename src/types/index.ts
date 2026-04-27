@@ -14,6 +14,9 @@ export interface User {
   location?: string;
   about?: string;
   connectionsCount?: number;
+  currentGym?: string;
+  streak?: number;
+  membershipDaysLeft?: number;
   certifications?: { name: string; issuer: string; date: string }[];
   achievements?: { title: string; desc: string; date: string }[];
 }
