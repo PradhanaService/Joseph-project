@@ -2,7 +2,7 @@ import { Flame, Trophy, Dumbbell, CreditCard, ChevronRight, TrendingUp, Users, Z
 import { useNavigate } from "react-router-dom";
 import { useWorkoutStore } from "../../store/workoutStore";
 import { useAuthStore } from "../../store/authStore";
-import { collection, query, orderBy, limit, onSnapshot } from "firebase/firestore";
+import { collection, query, orderBy, limit, onSnapshot, doc, getDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
 import { useEffect, useState } from "react";
 
@@ -17,6 +17,8 @@ export default function MemberDashboard() {
   const navigate = useNavigate();
   const [recentWorkouts, setRecentWorkouts] = useState<any[]>([]);
   const [totalWorkouts, setTotalWorkouts] = useState(0);
+  const [connections, setConnections] = useState<any[]>([]);
+  const [isConnectionsOpen, setIsConnectionsOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -34,6 +36,42 @@ export default function MemberDashboard() {
       unsubRecent();
     };
   }, [user]);
+
+  useEffect(() => {
+    if (!user?.uid) return;
+
+    let active = true;
+    let cleanup: (() => void) | undefined;
+
+    const loadConnections = async () => {
+      try {
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        const connectionIds = userDoc.exists() ? (userDoc.data().connections || []) : [];
+
+        if (!connectionIds.length) {
+          if (active) setConnections([]);
+          return;
+        }
+
+        cleanup = onSnapshot(collection(db, "users"), (snapshot) => {
+          if (!active) return;
+          const linkedUsers = snapshot.docs
+            .map((userSnapshot) => ({ id: userSnapshot.id, ...userSnapshot.data() }))
+            .filter((profile) => connectionIds.includes(profile.id));
+          setConnections(linkedUsers);
+        });
+      } catch (error) {
+        console.error("Failed to load connections:", error);
+      }
+    };
+
+    loadConnections();
+
+    return () => {
+      active = false;
+      cleanup?.();
+    };
+  }, [user?.uid, user?.connectionsCount]);
 
   const firstName = user?.displayName?.split(" ")[0] ?? "Athlete";
   const hour = new Date().getHours();
@@ -100,7 +138,11 @@ export default function MemberDashboard() {
             </div>
           </button>
 
-          <div className="bg-white/60 backdrop-blur-xl rounded-3xl p-5 border border-white/50 flex flex-col justify-between h-32">
+          <button
+            type="button"
+            onClick={() => navigate("/member/history")}
+            className="bg-white/60 backdrop-blur-xl rounded-3xl p-5 border border-white/50 flex flex-col justify-between h-32 text-left hover:border-blue-200 hover:bg-white/80 transition-all"
+          >
             <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600">
               <Target className="w-5 h-5" />
             </div>
@@ -108,9 +150,13 @@ export default function MemberDashboard() {
               <p className="text-2xl font-heading font-bold text-gray-900 leading-none mb-1">{totalWorkouts}</p>
               <p className="text-gray-400 text-[10px] uppercase tracking-widest font-bold">Total Workouts</p>
             </div>
-          </div>
+          </button>
 
-          <div className="bg-white/60 backdrop-blur-xl rounded-3xl p-5 border border-white/50 flex flex-col justify-between h-32">
+          <button
+            type="button"
+            onClick={() => setIsConnectionsOpen(true)}
+            className="bg-white/60 backdrop-blur-xl rounded-3xl p-5 border border-white/50 flex flex-col justify-between h-32 text-left hover:border-blue-200 hover:bg-white/80 transition-all"
+          >
             <div className="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600">
               <Users className="w-5 h-5" />
             </div>
@@ -118,7 +164,7 @@ export default function MemberDashboard() {
               <p className="text-2xl font-heading font-bold text-gray-900 leading-none mb-1">{user?.connectionsCount || 0}</p>
               <p className="text-gray-400 text-[10px] uppercase tracking-widest font-bold">Connections</p>
             </div>
-          </div>
+          </button>
         </div>
 
         <section className="mb-8">
@@ -188,6 +234,65 @@ export default function MemberDashboard() {
               <div className="w-10 h-10 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center">
                 <Trophy className="w-5 h-5 text-white" />
               </div>
+            </div>
+          </div>
+        )}
+
+        {isConnectionsOpen && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-5">
+            <div
+              className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"
+              onClick={() => setIsConnectionsOpen(false)}
+            />
+            <div className="relative w-full max-w-2xl bg-white rounded-[3rem] p-8 shadow-2xl max-h-[85vh] overflow-y-auto">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <p className="text-blue-600 font-bold text-[10px] uppercase tracking-widest mb-1">Your Network</p>
+                  <h2 className="font-heading text-3xl text-gray-900 tracking-tight">CONNECTIONS</h2>
+                </div>
+                <button onClick={() => setIsConnectionsOpen(false)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <ChevronRight className="w-6 h-6 text-gray-400 rotate-180" />
+                </button>
+              </div>
+
+              {connections.length === 0 ? (
+                <div className="text-center py-16 px-6 border-2 border-dashed border-gray-100 rounded-[2rem]">
+                  <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mx-auto mb-4">
+                    <Users className="w-8 h-8" />
+                  </div>
+                  <h3 className="font-heading text-2xl text-gray-900 mb-2 tracking-tight">NO CONNECTIONS YET</h3>
+                  <p className="text-gray-400 text-sm">Start connecting with athletes from the community page to build your network.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {connections.map((profile) => (
+                    <button
+                      key={profile.id}
+                      type="button"
+                      onClick={() => {
+                        setIsConnectionsOpen(false);
+                        navigate(`/member/athlete/${profile.id}`);
+                      }}
+                      className="text-left bg-white/70 border border-gray-100 rounded-[2rem] p-5 flex items-center gap-4 hover:border-blue-200 hover:bg-blue-50/40 transition-all"
+                    >
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-heading text-xl shadow-lg shadow-blue-500/20 shrink-0">
+                        {profile.photoURL ? <img src={profile.photoURL} className="w-full h-full object-cover rounded-2xl" /> : (profile.displayName?.[0] || profile.email?.[0] || "?")}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-gray-900 font-heading text-lg tracking-tight truncate">
+                          {profile.displayName || profile.email?.split("@")[0] || "Athlete"}
+                        </p>
+                        <p className="text-blue-600/70 text-[10px] font-bold uppercase tracking-widest">
+                          {profile.headline || "Connected athlete"}
+                        </p>
+                        <p className="text-gray-400 text-xs mt-1 truncate">
+                          {profile.currentGym || "Independent Athlete"}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

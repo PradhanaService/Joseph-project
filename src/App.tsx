@@ -19,6 +19,7 @@ import WorkoutHistory from './pages/member/WorkoutHistory';
 import MemberProfile from './pages/member/Profile';
 import CommunityFeed from './pages/member/Community';
 import PublicProfile from './pages/member/PublicProfile';
+import Shop from './pages/member/Shop';
 
 // Helper: decide where to send the user based on their role
 function RoleRedirect({ role }: { role?: string }) {
@@ -109,6 +110,7 @@ function App() {
           <Route path="history" element={<WorkoutHistory />} />
           <Route path="profile" element={<MemberProfile />} />
           <Route path="community" element={<CommunityFeed />} />
+          <Route path="shop" element={<Shop />} />
           <Route path="athlete/:id" element={<PublicProfile />} />
         </Route>
 

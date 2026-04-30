@@ -1,11 +1,17 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2, ChevronDown, ChevronUp, Check, Timer, X } from "lucide-react";
 import { useWorkoutStore } from "../../store/workoutStore";
-import type { ActiveExercise } from "../../store/workoutStore";
+import type { ActiveExercise, WorkoutExerciseInput } from "../../store/workoutStore";
 import { useAuthStore } from "../../store/authStore";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import ExercisePickerModal from "../../components/ExercisePickerModal";
+
+interface WorkoutTemplate {
+  name: string;
+  muscles: string;
+  exercises: WorkoutExerciseInput[];
+}
 
 function formatTime(seconds: number) {
   const h = Math.floor(seconds / 3600);
@@ -24,11 +30,10 @@ function ExerciseCard({ exercise }: { exercise: ActiveExercise }) {
 
   return (
     <div className="bg-[#FFFFFF] rounded-2xl border border-[#2a2a2a] overflow-hidden">
-      {/* Exercise Header */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-[#E5E7EB]">
         <div className="flex-1">
           <p className="text-[#2563EB] font-heading text-lg tracking-wider">{exercise.name}</p>
-          <p className="text-gray-500 text-xs">{exercise.muscleGroup} · {exercise.equipment}</p>
+          <p className="text-gray-500 text-xs">{exercise.muscleGroup} - {exercise.equipment}</p>
         </div>
         <span className="text-xs text-gray-500">{completedSets}/{exercise.sets.length} sets</span>
         <button onClick={() => setCollapsed(!collapsed)} className="text-gray-500 hover:text-gray-900 transition-colors ml-1">
@@ -41,7 +46,6 @@ function ExerciseCard({ exercise }: { exercise: ActiveExercise }) {
 
       {!collapsed && (
         <div className="p-4 space-y-2">
-          {/* Column Headers */}
           <div className="grid grid-cols-[30px_1fr_1fr_1fr_40px] gap-2 text-xs text-gray-500 uppercase tracking-widest pb-1">
             <span>Set</span>
             <span className="text-center">Previous</span>
@@ -50,7 +54,6 @@ function ExerciseCard({ exercise }: { exercise: ActiveExercise }) {
             <span />
           </div>
 
-          {/* Sets */}
           {exercise.sets.map((set, idx) => (
             <div
               key={set.id}
@@ -58,27 +61,22 @@ function ExerciseCard({ exercise }: { exercise: ActiveExercise }) {
                 set.completed ? "bg-[#2563EB]/10" : "bg-[#FFFFFF]"
               }`}
             >
-              {/* Set Number */}
               <span className={`text-sm font-bold text-center ${set.completed ? "text-[#2563EB]" : "text-gray-500"}`}>
                 {idx + 1}
               </span>
-              {/* Previous (placeholder) */}
-              <span className="text-center text-xs text-gray-600">—</span>
-              {/* Weight */}
+              <span className="text-center text-xs text-gray-600">-</span>
               <input
                 type="number"
                 value={set.weight}
                 onChange={(e) => updateSet(exercise.id, set.id, "weight", e.target.value)}
                 className="text-center bg-[#E5E7EB] rounded-lg py-1.5 text-gray-900 text-sm w-full outline-none focus:ring-1 focus:ring-[#2563EB] transition-all"
               />
-              {/* Reps */}
               <input
                 type="text"
                 value={set.reps}
                 onChange={(e) => updateSet(exercise.id, set.id, "reps", e.target.value)}
                 className="text-center bg-[#E5E7EB] rounded-lg py-1.5 text-gray-900 text-sm w-full outline-none focus:ring-1 focus:ring-[#2563EB] transition-all"
               />
-              {/* Complete Toggle */}
               <button
                 onClick={() => toggleSetComplete(exercise.id, set.id)}
                 className={`w-8 h-8 rounded-lg flex items-center justify-center mx-auto transition-all ${
@@ -90,7 +88,6 @@ function ExerciseCard({ exercise }: { exercise: ActiveExercise }) {
             </div>
           ))}
 
-          {/* Notes */}
           {showNotes && (
             <textarea
               value={exercise.notes}
@@ -101,7 +98,6 @@ function ExerciseCard({ exercise }: { exercise: ActiveExercise }) {
             />
           )}
 
-          {/* Action Buttons */}
           <div className="flex gap-2 pt-1">
             <button
               onClick={() => addSet(exercise.id)}
@@ -111,7 +107,7 @@ function ExerciseCard({ exercise }: { exercise: ActiveExercise }) {
             </button>
             <button
               onClick={() => setShowNotes(!showNotes)}
-              className="px-4 py-2 rounded-xl bg-[#E5E7EB] hover:bg-[#E5E7EB] text-gray-500 text-xs transition-all"
+              className="px-4 py-2 rounded-xl bg-[#E5E7EB] text-gray-500 text-xs transition-all"
             >
               Notes
             </button>
@@ -129,6 +125,56 @@ function ExerciseCard({ exercise }: { exercise: ActiveExercise }) {
   );
 }
 
+const builtInTemplates: WorkoutTemplate[] = [
+  {
+    name: "CHEST + TRICEPS",
+    muscles: "Chest, Triceps",
+    exercises: [
+      { name: "Bench Press", muscleGroup: "Chest", equipment: "Barbell", notes: "" },
+      { name: "Incline Dumbbell Press", muscleGroup: "Chest", equipment: "Dumbbell", notes: "" },
+      { name: "Tricep Pushdown", muscleGroup: "Triceps", equipment: "Cable", notes: "" },
+    ],
+  },
+  {
+    name: "BACK + BICEPS",
+    muscles: "Back, Biceps",
+    exercises: [
+      { name: "Lat Pulldown", muscleGroup: "Back", equipment: "Cable", notes: "" },
+      { name: "Barbell Row", muscleGroup: "Back", equipment: "Barbell", notes: "" },
+      { name: "Dumbbell Curl", muscleGroup: "Biceps", equipment: "Dumbbell", notes: "" },
+    ],
+  },
+  {
+    name: "LEGS",
+    muscles: "Quads, Hamstrings, Glutes",
+    exercises: [
+      { name: "Squat", muscleGroup: "Quads", equipment: "Barbell", notes: "" },
+      { name: "Romanian Deadlift", muscleGroup: "Hamstrings", equipment: "Barbell", notes: "" },
+      { name: "Leg Press", muscleGroup: "Quads", equipment: "Machine", notes: "" },
+    ],
+  },
+  {
+    name: "PUSH",
+    muscles: "Chest, Shoulders, Triceps",
+    exercises: [
+      { name: "Bench Press", muscleGroup: "Chest", equipment: "Barbell", notes: "" },
+      { name: "Shoulder Press", muscleGroup: "Shoulders", equipment: "Dumbbell", notes: "" },
+      { name: "Lateral Raise", muscleGroup: "Shoulders", equipment: "Dumbbell", notes: "" },
+      { name: "Tricep Pushdown", muscleGroup: "Triceps", equipment: "Cable", notes: "" },
+    ],
+  },
+  {
+    name: "PULL",
+    muscles: "Back, Biceps, Rear Delts",
+    exercises: [
+      { name: "Deadlift", muscleGroup: "Back", equipment: "Barbell", notes: "" },
+      { name: "Seated Row", muscleGroup: "Back", equipment: "Cable", notes: "" },
+      { name: "Face Pull", muscleGroup: "Shoulders", equipment: "Cable", notes: "" },
+      { name: "Hammer Curl", muscleGroup: "Biceps", equipment: "Dumbbell", notes: "" },
+    ],
+  },
+];
+
 export default function ActiveWorkout() {
   const {
     isWorkoutActive, workoutTitle, exercises, elapsedSeconds,
@@ -140,21 +186,68 @@ export default function ActiveWorkout() {
   const [showPicker, setShowPicker] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isTemplateBuilderOpen, setIsTemplateBuilderOpen] = useState(false);
+  const [templateDraftName, setTemplateDraftName] = useState("");
+  const [templateDraftExercises, setTemplateDraftExercises] = useState<WorkoutExerciseInput[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const [customTemplates, setCustomTemplates] = useState<{name: string, muscles: string}[]>(() => {
+  const [customTemplates, setCustomTemplates] = useState<WorkoutTemplate[]>(() => {
     const saved = localStorage.getItem("customTemplates");
     return saved ? JSON.parse(saved) : [];
   });
 
-  const handleAddTemplate = () => {
-    const name = window.prompt("Enter Routine Name (e.g., 'Full Body Power'):");
-    if (!name) return;
-    const muscles = window.prompt("Enter Target Muscles (e.g., 'All'):");
-    const updated = [{ name: name.toUpperCase(), muscles: muscles || "Custom Routine" }, ...customTemplates];
+  const openTemplateBuilder = () => {
+    setTemplateDraftName("");
+    setTemplateDraftExercises([]);
+    setIsTemplateBuilderOpen(true);
+  };
+
+  const handleTemplateExerciseSelect = (exercise: WorkoutExerciseInput) => {
+    const normalized = { ...exercise, notes: "" };
+    const duplicate = templateDraftExercises.some(
+      (item) => item.name === normalized.name && item.muscleGroup === normalized.muscleGroup,
+    );
+
+    if (duplicate) {
+      toast("Exercise already added");
+      return;
+    }
+
+    setTemplateDraftExercises((current) => [...current, normalized]);
+  };
+
+  const handleSaveTemplate = () => {
+    const normalizedName = templateDraftName.trim().toUpperCase();
+    if (!normalizedName) {
+      toast.error("Add a workout name first");
+      return;
+    }
+
+    if (templateDraftExercises.length === 0) {
+      toast.error("Add at least one exercise");
+      return;
+    }
+
+    const uniqueMuscles = Array.from(new Set(templateDraftExercises.map((exercise) => exercise.muscleGroup)));
+    const updated = [
+      {
+        name: normalizedName,
+        muscles: uniqueMuscles.join(", "),
+        exercises: templateDraftExercises,
+      },
+      ...customTemplates,
+    ];
+
     setCustomTemplates(updated);
     localStorage.setItem("customTemplates", JSON.stringify(updated));
-    toast.success(`Template ${name} added!`);
+    setIsTemplateBuilderOpen(false);
+    setTemplateDraftName("");
+    setTemplateDraftExercises([]);
+    toast.success(`Template ${normalizedName} added!`);
+  };
+
+  const handleStartTemplate = (template: WorkoutTemplate) => {
+    startWorkout(template.name, template.exercises);
   };
 
   const handleFinish = async () => {
@@ -175,10 +268,14 @@ export default function ActiveWorkout() {
     if (isWorkoutActive) {
       timerRef.current = setInterval(() => tickTimer(), 1000);
     }
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [isWorkoutActive]);
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [isWorkoutActive, tickTimer]);
 
   if (!isWorkoutActive) {
+    const allTemplates = [...customTemplates, ...builtInTemplates];
+
     return (
       <div className="min-h-screen bg-[#F3F4F6] flex flex-col items-center justify-center px-6 gap-6">
         <div className="text-center">
@@ -196,47 +293,135 @@ export default function ActiveWorkout() {
           START EMPTY WORKOUT
         </button>
 
+        <button
+          onClick={openTemplateBuilder}
+          className="w-full max-w-sm py-4 bg-[#FFFFFF] border border-[#2563EB]/30 text-[#2563EB] font-heading text-lg rounded-2xl hover:bg-[#2563EB]/5 transition-all tracking-wider shadow-lg shadow-[#2563EB]/10"
+        >
+          BUILD MULTI-EXERCISE WORKOUT
+        </button>
+
         <div className="w-full max-w-sm bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 space-y-2">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs uppercase tracking-widest text-gray-500">Quick Start — Templates</p>
-            <button onClick={handleAddTemplate} className="text-[#2563EB] hover:bg-[#2563EB]/10 p-1 rounded-lg transition-colors">
+            <p className="text-xs uppercase tracking-widest text-gray-500">Quick Start - Templates</p>
+            <button onClick={openTemplateBuilder} className="text-[#2563EB] hover:bg-[#2563EB]/10 p-1 rounded-lg transition-colors">
               <Plus className="w-4 h-4" />
             </button>
           </div>
-          {[
-            ...customTemplates,
-            { name: "CHEST + TRICEPS", muscles: "Chest, Triceps" },
-            { name: "BACK + BICEPS", muscles: "Back, Biceps" },
-            { name: "LEGS", muscles: "Quads, Hamstrings, Glutes" },
-            { name: "PUSH", muscles: "Chest, Shoulders, Triceps" },
-            { name: "PULL", muscles: "Back, Biceps, Rear Delts" },
-          ].map((t, idx) => (
+          {allTemplates.map((template, idx) => (
             <button
-              key={`${t.name}-${idx}`}
-              onClick={() => startWorkout(t.name)}
+              key={`${template.name}-${idx}`}
+              onClick={() => handleStartTemplate(template)}
               className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-[#FFFFFF] hover:bg-[#2563EB]/10 hover:border-[#2563EB]/40 border border-[#E5E7EB] transition-all text-left group"
             >
               <div>
-                <p className="text-gray-900 text-sm font-heading tracking-wider">{t.name}</p>
-                <p className="text-gray-500 text-xs">{t.muscles}</p>
+                <p className="text-gray-900 text-sm font-heading tracking-wider">{template.name}</p>
+                <p className="text-gray-500 text-xs">{template.muscles}</p>
+                <p className="text-gray-400 text-[10px] mt-1">{template.exercises.length} exercises saved</p>
               </div>
               <Plus className="w-5 h-5 text-gray-400 group-hover:text-[#2563EB]" />
             </button>
           ))}
         </div>
+
+        {isTemplateBuilderOpen && (
+          <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="bg-white w-full sm:max-w-xl sm:rounded-3xl rounded-t-3xl max-h-[88vh] overflow-y-auto p-6 space-y-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-[#2563EB] text-[10px] font-bold uppercase tracking-[0.25em]">Saved Workout</p>
+                  <h2 className="font-heading text-2xl text-gray-900 tracking-wider">BUILD MULTIPLE EXERCISES</h2>
+                </div>
+                <button
+                  onClick={() => setIsTemplateBuilderOpen(false)}
+                  className="text-gray-500 hover:text-gray-900 transition-colors"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs uppercase tracking-widest text-gray-500">Workout Name</label>
+                <input
+                  value={templateDraftName}
+                  onChange={(e) => setTemplateDraftName(e.target.value)}
+                  placeholder="e.g. Full Body Power"
+                  className="w-full bg-white border border-[#D1D5DB] rounded-xl px-4 py-3 text-gray-900 outline-none focus:border-[#2563EB] transition-colors"
+                />
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs uppercase tracking-widest text-gray-500">Exercises</p>
+                  <button
+                    onClick={() => setShowPicker(true)}
+                    className="text-[#2563EB] text-sm font-bold hover:text-gray-900 transition-colors"
+                  >
+                    + Add Exercise
+                  </button>
+                </div>
+
+                {templateDraftExercises.length === 0 ? (
+                  <div className="border border-dashed border-[#D1D5DB] rounded-2xl px-4 py-8 text-center text-gray-500 text-sm">
+                    Add multiple exercises, then save this workout to start it any time.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {templateDraftExercises.map((exercise, index) => (
+                      <div key={`${exercise.name}-${index}`} className="flex items-center justify-between gap-3 border border-[#E5E7EB] rounded-2xl px-4 py-3">
+                        <div>
+                          <p className="text-gray-900 text-sm font-heading tracking-wider">{exercise.name}</p>
+                          <p className="text-gray-500 text-xs">{exercise.muscleGroup} - {exercise.equipment}</p>
+                        </div>
+                        <button
+                          onClick={() => setTemplateDraftExercises((current) => current.filter((_, currentIndex) => currentIndex !== index))}
+                          className="text-gray-500 hover:text-[#FF2D2D] transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-2">
+                <button
+                  onClick={() => {
+                    const normalizedName = templateDraftName.trim() || "CUSTOM WORKOUT";
+                    if (templateDraftExercises.length === 0) {
+                      toast.error("Add at least one exercise");
+                      return;
+                    }
+                    setIsTemplateBuilderOpen(false);
+                    startWorkout(normalizedName.toUpperCase(), templateDraftExercises);
+                  }}
+                  className="py-3.5 bg-[#2563EB] text-white font-heading rounded-2xl shadow-lg shadow-[#2563EB]/20"
+                >
+                  START NOW
+                </button>
+                <button
+                  onClick={handleSaveTemplate}
+                  className="py-3.5 bg-white border border-[#D1D5DB] text-gray-900 font-heading rounded-2xl hover:border-[#2563EB] hover:text-[#2563EB] transition-all"
+                >
+                  SAVE WORKOUT
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
 
   const totalSets = exercises.reduce((acc, e) => acc + e.sets.length, 0);
   const completedSets = exercises.reduce((acc, e) => acc + e.sets.filter((s) => s.completed).length, 0);
-  const totalVolume = exercises.reduce((acc, e) =>
-    acc + e.sets.filter((s) => s.completed).reduce((a, s) => a + (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0), 0), 0
+  const totalVolume = exercises.reduce(
+    (acc, e) => acc + e.sets.filter((s) => s.completed).reduce((a, s) => a + (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0), 0),
+    0,
   );
 
   return (
     <div className="min-h-screen bg-[#F3F4F6] pb-32">
-      {/* Sticky Header */}
       <div className="sticky top-0 z-40 bg-[#F3F4F6]/95 backdrop-blur border-b border-[#FFFFFF] px-4 py-3">
         <div className="flex items-center justify-between mb-2">
           {editingTitle ? (
@@ -263,7 +448,6 @@ export default function ActiveWorkout() {
           </button>
         </div>
 
-        {/* Timer + Stats Bar */}
         <div className="flex items-center gap-4 text-sm">
           <div className="flex items-center gap-1.5 text-[#2563EB]">
             <Timer className="w-4 h-4" />
@@ -276,7 +460,6 @@ export default function ActiveWorkout() {
         </div>
       </div>
 
-      {/* Exercise Cards */}
       <div className="px-4 pt-4 space-y-4">
         {exercises.length === 0 && (
           <div className="text-center py-12 text-gray-600">
@@ -289,7 +472,6 @@ export default function ActiveWorkout() {
         ))}
       </div>
 
-      {/* Bottom Bar */}
       <div className="fixed bottom-16 left-0 right-0 p-4 bg-[#F3F4F6]/95 backdrop-blur border-t border-[#FFFFFF] flex gap-3 z-20">
         <button
           onClick={() => setShowPicker(true)}
@@ -308,7 +490,13 @@ export default function ActiveWorkout() {
 
       {showPicker && (
         <ExercisePickerModal
-          onSelect={(ex) => addExercise({ ...ex, notes: "" })}
+          onSelect={(exercise) => {
+            if (isTemplateBuilderOpen) {
+              handleTemplateExerciseSelect({ ...exercise, notes: "" });
+              return;
+            }
+            addExercise({ ...exercise, notes: "" });
+          }}
           onClose={() => setShowPicker(false)}
         />
       )}

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { DollarSign, ShoppingCart, Package, BarChart2, AlertTriangle, PlusCircle, LogOut, RefreshCw, CheckCircle2, XCircle, Tag, Info } from "lucide-react";
 import { StatCard } from "../../components/StatCard";
 import { auth, db } from "../../firebase/config";
-import { collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot, doc, updateDoc } from "firebase/firestore";
 import { useAuthStore } from "../../store/authStore";
 import { toast } from "react-hot-toast";
 
@@ -87,6 +87,7 @@ export default function VendorDashboard() {
         productImage: newProduct.image,
         timestamp: serverTimestamp(),
         likes: 0,
+        likedBy: [],
         comments: 0
       });
 
@@ -121,6 +122,15 @@ export default function VendorDashboard() {
       toast.error("Simulation failed");
     } finally {
       setIsSimulating(false);
+    }
+  };
+
+  const updateOrderStatus = async (orderId: string, status: "processing" | "cancelled") => {
+    try {
+      await updateDoc(doc(db, "orders", orderId), { status });
+      toast.success(status === "processing" ? "Order confirmed" : "Order cancelled");
+    } catch (error) {
+      toast.error("Failed to update order");
     }
   };
 
@@ -193,21 +203,62 @@ export default function VendorDashboard() {
                 </div>
               ) : (
                 orders.map((o) => (
-                  <div key={o.id} className="group flex items-center justify-between p-5 bg-[#F8FAFC]/50 rounded-[2rem] border border-transparent hover:border-blue-100 hover:bg-white hover:shadow-lg transition-all animate-fade-in">
-                    <div className="flex items-center gap-4">
+                  <div key={o.id} className="group p-5 bg-[#F8FAFC]/50 rounded-[2rem] border border-transparent hover:border-blue-100 hover:bg-white hover:shadow-lg transition-all animate-fade-in">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 min-w-0">
                       <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-blue-600 shadow-sm group-hover:scale-110 transition-transform">
                         <CheckCircle2 className="w-6 h-6" />
                       </div>
-                      <div>
-                        <p className="text-gray-900 text-sm font-bold uppercase tracking-tight mb-0.5">{o.product || "Unknown Product"}</p>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <p className="text-gray-900 text-sm font-bold uppercase tracking-tight">{o.product || "Unknown Product"}</p>
+                          {o.source === "member-cart" && (
+                            <span className="bg-blue-50 text-blue-600 text-[8px] font-bold px-2 py-1 rounded-full uppercase tracking-widest border border-blue-100">
+                              Cart Request
+                            </span>
+                          )}
+                        </div>
                         <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">{o.buyer}</p>
+                        {Array.isArray(o.products) && o.products.length > 0 && (
+                          <div className="mt-3 space-y-2">
+                            {o.products.map((item: any, index: number) => (
+                              <div key={`${o.id}-${item.productId || index}`} className="flex items-center justify-between gap-4 rounded-xl bg-white border border-gray-100 px-3 py-2">
+                                <div className="min-w-0">
+                                  <p className="text-gray-900 text-xs font-bold truncate">{item.name}</p>
+                                  <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">{item.category || "General"}</p>
+                                </div>
+                                <div className="text-right shrink-0">
+                                  <p className="text-gray-900 text-xs font-bold">x{item.quantity || 1}</p>
+                                  <p className="text-blue-600 text-[10px] font-bold">{item.price || ""}</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <p className="text-gray-900 text-sm font-bold mb-1">{o.amount}</p>
                       <span className={`text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-widest border ${statusColor[o.status] || "text-gray-400 border-gray-100 bg-gray-50"}`}>
                         {o.status}
                       </span>
+                      {o.status === "pending" && (
+                        <div className="mt-3 flex flex-col gap-2">
+                          <button
+                            onClick={() => updateOrderStatus(o.id, "processing")}
+                            className="px-3 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-blue-700 transition-colors"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            onClick={() => updateOrderStatus(o.id, "cancelled")}
+                            className="px-3 py-2 bg-red-50 text-red-500 border border-red-100 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-100 transition-colors"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     </div>
                   </div>
                 ))
@@ -350,4 +401,3 @@ export default function VendorDashboard() {
     </div>
   );
 }
-

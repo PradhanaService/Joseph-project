@@ -19,6 +19,8 @@ export interface ActiveExercise {
   notes: string;
 }
 
+export type WorkoutExerciseInput = Omit<ActiveExercise, "id" | "sets">;
+
 interface WorkoutState {
   // Active workout
   isWorkoutActive: boolean;
@@ -28,11 +30,11 @@ interface WorkoutState {
   elapsedSeconds: number;
 
   // Actions
-  startWorkout: (title?: string) => void;
+  startWorkout: (title?: string, initialExercises?: WorkoutExerciseInput[]) => void;
   endWorkout: () => void; // cancel/reset
   saveWorkout: (userId: string) => Promise<void>;
   setWorkoutTitle: (title: string) => void;
-  addExercise: (exercise: Omit<ActiveExercise, "id" | "sets">) => void;
+  addExercise: (exercise: WorkoutExerciseInput) => void;
   removeExercise: (exerciseId: string) => void;
   addSet: (exerciseId: string) => void;
   removeSet: (exerciseId: string, setId: string) => void;
@@ -51,8 +53,18 @@ export const useWorkoutStore = create<WorkoutState>((set) => ({
   startTime: null,
   elapsedSeconds: 0,
 
-  startWorkout: (title = "New Workout") =>
-    set({ isWorkoutActive: true, workoutTitle: title, exercises: [], startTime: new Date(), elapsedSeconds: 0 }),
+  startWorkout: (title = "New Workout", initialExercises = []) =>
+    set({
+      isWorkoutActive: true,
+      workoutTitle: title,
+      exercises: initialExercises.map((exercise) => ({
+        ...exercise,
+        id: genId(),
+        sets: [{ id: genId(), reps: "10", weight: "0", completed: false }],
+      })),
+      startTime: new Date(),
+      elapsedSeconds: 0,
+    }),
 
   endWorkout: () =>
     set({ isWorkoutActive: false, workoutTitle: "New Workout", exercises: [], startTime: null, elapsedSeconds: 0 }),
